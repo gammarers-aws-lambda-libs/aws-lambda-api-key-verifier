@@ -13,7 +13,7 @@ Compares a presented API key with keys from Secrets Manager and returns the regi
 - Compares SHA-256 digests with `timingSafeEqual`
 - Compares every registered key and returns the first matching name
 - Reads the key from a request header. The default header is `x-api-key`, and the name match ignores case
-- Loads registered keys from Secrets Manager, or from a custom `ApiKeySource`
+- Loads registered keys from Secrets Manager, or from a custom `APIKeySource`
 - Loads keys on every verification. This package does not cache them
 
 ## How it works
@@ -22,7 +22,7 @@ Compares a presented API key with keys from Secrets Manager and returns the regi
 
 A missing or empty key throws `APIKeyVerifierMissingError`. A key that matches nothing throws `APIKeyVerifierInvalidError`. A secret that is not a non-empty array of named keys throws `APIKeyVerifierSourceError`. Check a specific subclass before `APIKeyVerifierError`. Failure messages do not include the key, its digest, or the presented value. A duplicate registration name is included.
 
-`SecretsManagerApiKeySource` calls the extension on every `load()`. The extension may cache the secret. This source does not. A custom `ApiKeySource` may cache.
+`SecretsManagerAPIKeySource` calls the extension on every `load()`. The extension may cache the secret. This source does not. A custom `APIKeySource` may cache.
 
 ## Installation
 
@@ -50,10 +50,10 @@ Use `APIKeyVerifier` in a Function URL Lambda. `verify` returns the registration
 
 ```typescript
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
-import { APIKeyVerifier, SecretsManagerApiKeySource } from 'aws-lambda-api-key-verifier';
+import { APIKeyVerifier, SecretsManagerAPIKeySource } from 'aws-lambda-api-key-verifier';
 
 const verifier = new APIKeyVerifier({
-  source: new SecretsManagerApiKeySource({ secretName: 'api-keys' }),
+  source: new SecretsManagerAPIKeySource({ secretName: 'api-keys' }),
 });
 
 export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
@@ -73,11 +73,11 @@ import {
   APIKeyVerifier,
   APIKeyVerifierInvalidError,
   APIKeyVerifierMissingError,
-  SecretsManagerApiKeySource,
+  SecretsManagerAPIKeySource,
 } from 'aws-lambda-api-key-verifier';
 
 const verifier = new APIKeyVerifier({
-  source: new SecretsManagerApiKeySource({ secretName: 'api-keys' }),
+  source: new SecretsManagerAPIKeySource({ secretName: 'api-keys' }),
 });
 
 export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGatewayProxyResultV2> => {
@@ -100,7 +100,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
 
 Create the Secrets Manager secret before the function runs. Attach the Parameters and Secrets Lambda Extension layer, and allow the function role `secretsmanager:GetSecretValue` on that secret. This package does not attach the layer or add that permission.
 
-The secret is a JSON array. `name` is the registration name returned after a match. `key` is the secret value. Each `name` is unique, and neither field is empty. The extension may return the JSON as text or as an array. `SecretsManagerApiKeySource` accepts both.
+The secret is a JSON array. `name` is the registration name returned after a match. `key` is the secret value. Each `name` is unique, and neither field is empty. The extension may return the JSON as text or as an array. `SecretsManagerAPIKeySource` accepts both.
 
 To rotate a key, store the new entry beside the old one. Clients can send either key. After clients send only the new key, remove the old entry.
 
@@ -124,15 +124,15 @@ To rotate a key, store the new entry beside the old one. Clients can send either
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `headerName` | `string` | `x-api-key` | Header that carries the presented API key. The name match ignores case. |
-| `source` | `ApiKeySource` | required | Registered keys. `load` is called on every verification. |
+| `source` | `APIKeySource` | required | Registered keys. `load` is called on every verification. |
 
-### SecretsManagerApiKeySourceOptions
+### SecretsManagerAPIKeySourceOptions
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `secretName` | `string` | required | Name or ARN of the secret that stores the API key entries. |
 
-### ApiKeyEntry
+### APIKeyEntry
 
 | Field | Type | Description |
 |-------|------|-------------|

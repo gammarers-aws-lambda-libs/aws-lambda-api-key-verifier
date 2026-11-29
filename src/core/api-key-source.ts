@@ -2,7 +2,7 @@
  * One registered API key.
  * Callers can add their own fields with an intersection type.
  */
-export interface ApiKeyEntry {
+export interface APIKeyEntry {
   /**
    * Registration name returned after a match.
    */
@@ -16,10 +16,10 @@ export interface ApiKeyEntry {
 /**
  * Loads registered API keys.
  */
-export interface ApiKeySource {
+export interface APIKeySource {
   /**
    * Returns the registered API keys.
    * @returns Registered API keys.
    */
-  load(): Promise<readonly ApiKeyEntry[]>;
+  load(): Promise<readonly APIKeyEntry[]>;
 }

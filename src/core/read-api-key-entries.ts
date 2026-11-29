@@ -1,4 +1,4 @@
-import type { ApiKeyEntry } from './api-key-source';
+import type { APIKeyEntry } from './api-key-source';
 import { APIKeyVerifierSourceError } from './errors';
 
 const sourceError = (secretName: string, detail: string): APIKeyVerifierSourceError =>
@@ -18,7 +18,7 @@ const isEntryRecord = (value: unknown): value is Record<string, unknown> =>
 
 const isNonEmptyString = (value: unknown): value is string => typeof value === 'string' && value !== '';
 
-const readEntry = (value: unknown, secretName: string): ApiKeyEntry => {
+const readEntry = (value: unknown, secretName: string): APIKeyEntry => {
   if (!isEntryRecord(value)) {
     throw sourceError(secretName, 'API key entry must be an object with name and key');
   }
@@ -38,7 +38,7 @@ const readEntry = (value: unknown, secretName: string): ApiKeyEntry => {
  * @returns The name and key of each entry.
  * @throws {@link APIKeyVerifierSourceError} When the value is not a non-empty array of named keys.
  */
-export const readApiKeyEntries = (value: unknown, secretName: string): readonly ApiKeyEntry[] => {
+export const readAPIKeyEntries = (value: unknown, secretName: string): readonly APIKeyEntry[] => {
   // A string is JSON text. An array was already parsed by the extension.
   const parsed = typeof value === 'string' ? parseJson(value, secretName) : value;
   if (!Array.isArray(parsed) || parsed.length === 0) {
@@ -46,7 +46,7 @@ export const readApiKeyEntries = (value: unknown, secretName: string): readonly 
   }
 
   const seen = new Set<string>();
-  const entries: ApiKeyEntry[] = [];
+  const entries: APIKeyEntry[] = [];
   for (const candidate of parsed) {
     const entry = readEntry(candidate, secretName);
     if (seen.has(entry.name)) {

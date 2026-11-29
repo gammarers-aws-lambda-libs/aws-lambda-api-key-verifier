@@ -1,6 +1,6 @@
 import {
-  type ApiKeyEntry,
-  type ApiKeySource,
+  type APIKeyEntry,
+  type APIKeySource,
   APIKeyVerifierError,
   APIKeyVerifierInvalidError,
   APIKeyVerifierMissingError,
@@ -29,8 +29,8 @@ describe('API key verifier errors', () => {
 
 describe('API key source', () => {
   test('returns the registered name and key', async () => {
-    const entry: ApiKeyEntry = { name: 'primary', key: 'secret-value' };
-    const source: ApiKeySource = {
+    const entry: APIKeyEntry = { name: 'primary', key: 'secret-value' };
+    const source: APIKeySource = {
       load: async () => [entry],
     };
 

@@ -1,7 +1,7 @@
 import * as crypto from 'crypto';
 import {
-  type ApiKeyEntry,
-  type ApiKeySource,
+  type APIKeyEntry,
+  type APIKeySource,
   APIKeyVerifier,
   APIKeyVerifierInvalidError,
   APIKeyVerifierMissingError,
@@ -10,9 +10,9 @@ import {
 const registeredKey = 'registered-key-value-abc';
 const otherKey = 'other-registered-key-value';
 const presentedKey = 'presented-key-value-xyz';
-const primary: ApiKeyEntry = { name: 'primary', key: registeredKey };
+const primary: APIKeyEntry = { name: 'primary', key: registeredKey };
 
-const sourceOf = (entries: readonly ApiKeyEntry[]): ApiKeySource => ({
+const sourceOf = (entries: readonly APIKeyEntry[]): APIKeySource => ({
   load: async () => entries,
 });
 
@@ -128,7 +128,7 @@ describe('API key verifier', () => {
 
   test('returns the first matching name after comparing every key', async () => {
     let reads = 0;
-    const counted = (name: string, key: string): ApiKeyEntry => ({
+    const counted = (name: string, key: string): APIKeyEntry => ({
       name,
       get key(): string {
         reads += 1;
@@ -157,7 +157,7 @@ describe('API key verifier', () => {
 
   test('loads registered keys on every call', async () => {
     let calls = 0;
-    const source: ApiKeySource = {
+    const source: APIKeySource = {
       load: async () => {
         calls += 1;
         return [primary];

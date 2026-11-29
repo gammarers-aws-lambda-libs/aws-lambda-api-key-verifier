@@ -1,6 +1,6 @@
 import * as crypto from 'crypto';
 import { secretFetcher } from 'aws-lambda-secret-fetcher';
-import { APIKeyVerifierSourceError, SecretsManagerApiKeySource } from '../src';
+import { APIKeyVerifierSourceError, SecretsManagerAPIKeySource } from '../src';
 
 const secretName = 'api-keys';
 const key = 'secret-key-value-should-stay-out';
@@ -46,7 +46,7 @@ describe('Secrets Manager API key source', () => {
 
   const rejectionOf = async (value: unknown): Promise<{ error: unknown; message: string }> => {
     resolveSecret(value);
-    const source = new SecretsManagerApiKeySource({ secretName });
+    const source = new SecretsManagerAPIKeySource({ secretName });
     try {
       await source.load();
     } catch (error) {
@@ -63,7 +63,7 @@ describe('Secrets Manager API key source', () => {
     { title: 'a parsed array', value: entries },
   ])('loads entries from $title', async ({ value }) => {
     resolveSecret(value);
-    const source = new SecretsManagerApiKeySource({ secretName });
+    const source = new SecretsManagerAPIKeySource({ secretName });
 
     await expect(source.load()).resolves.toEqual(entries);
     await expect(source.load()).resolves.toEqual(entries);
@@ -120,7 +120,7 @@ describe('Secrets Manager API key source', () => {
 
   test('propagates a failure from the secret fetcher', async () => {
     getSecretValue.mockRejectedValue(new Error('extension unavailable'));
-    const source = new SecretsManagerApiKeySource({ secretName });
+    const source = new SecretsManagerAPIKeySource({ secretName });
     const error: unknown = await source.load().catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(Error);

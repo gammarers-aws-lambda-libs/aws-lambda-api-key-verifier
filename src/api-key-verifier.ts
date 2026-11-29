@@ -1,5 +1,5 @@
-import type { ApiKeySource } from './core/api-key-source';
-import { findApiKeyName } from './core/compare-api-key';
+import type { APIKeySource } from './core/api-key-source';
+import { findAPIKeyName } from './core/compare-api-key';
 import { APIKeyVerifierInvalidError, APIKeyVerifierMissingError } from './core/errors';
 
 // Default request header. Matching ignores case.
@@ -17,9 +17,9 @@ export interface APIKeyVerifierOptions {
   readonly headerName?: string;
   /**
    * Source of registered API keys.
-   * The verifier calls {@link ApiKeySource.load} on every verification and does not cache the result.
+   * The verifier calls {@link APIKeySource.load} on every verification and does not cache the result.
    */
-  readonly source: ApiKeySource;
+  readonly source: APIKeySource;
 }
 
 /**
@@ -44,7 +44,7 @@ const headerValue = (headers: Record<string, string | undefined> | undefined, he
  */
 export class APIKeyVerifier {
   private readonly headerName: string;
-  private readonly source: ApiKeySource;
+  private readonly source: APIKeySource;
 
   /**
    * @param options Header name and key source.
@@ -82,7 +82,7 @@ export class APIKeyVerifier {
     }
     // Load on every call so a rotated key is visible on the next verification.
     const entries = await this.source.load();
-    const name = findApiKeyName(presented, entries);
+    const name = findAPIKeyName(presented, entries);
     if (name === undefined) {
       throw new APIKeyVerifierInvalidError('API key does not match a registered key');
     }
