@@ -1,14 +1,14 @@
 import type { ApiKeySource } from './core/api-key-source';
 import { findApiKeyName } from './core/compare-api-key';
-import { ApiKeyVerifierInvalidError, ApiKeyVerifierMissingError } from './core/errors';
+import { APIKeyVerifierInvalidError, APIKeyVerifierMissingError } from './core/errors';
 
 // Default request header. Matching ignores case.
 const DEFAULT_HEADER_NAME = 'x-api-key';
 
 /**
- * Settings for {@link ApiKeyVerifier}.
+ * Settings for {@link APIKeyVerifier}.
  */
-export interface ApiKeyVerifierOptions {
+export interface APIKeyVerifierOptions {
   /**
    * Header that carries the presented API key.
    * The name is matched without case sensitivity.
@@ -40,16 +40,16 @@ const headerValue = (headers: Record<string, string | undefined> | undefined, he
 };
 
 /**
- * Compares a presented API key with the keys from {@link ApiKeyVerifierOptions.source}.
+ * Compares a presented API key with the keys from {@link APIKeyVerifierOptions.source}.
  */
-export class ApiKeyVerifier {
+export class APIKeyVerifier {
   private readonly headerName: string;
   private readonly source: ApiKeySource;
 
   /**
    * @param options Header name and key source.
    */
-  public constructor(options: ApiKeyVerifierOptions) {
+  public constructor(options: APIKeyVerifierOptions) {
     this.headerName = options.headerName ?? DEFAULT_HEADER_NAME;
     this.source = options.source;
   }
@@ -58,13 +58,13 @@ export class ApiKeyVerifier {
    * Returns the registration name of the key carried in `headers`.
    * @param headers Request headers. Names are matched without case sensitivity.
    * @returns Registration name of the matching key.
-   * @throws {@link ApiKeyVerifierMissingError} When the header is missing or empty.
-   * @throws {@link ApiKeyVerifierInvalidError} When the header value matches no registered key.
+   * @throws {@link APIKeyVerifierMissingError} When the header is missing or empty.
+   * @throws {@link APIKeyVerifierInvalidError} When the header value matches no registered key.
    */
   public async verify(headers: Record<string, string | undefined> | undefined): Promise<string> {
     const presented = headerValue(headers, this.headerName);
     if (presented === undefined || presented === '') {
-      throw new ApiKeyVerifierMissingError(`API key header ${this.headerName} is missing or empty`);
+      throw new APIKeyVerifierMissingError(`API key header ${this.headerName} is missing or empty`);
     }
     return this.verifyKey(presented);
   }
@@ -73,18 +73,18 @@ export class ApiKeyVerifier {
    * Returns the registration name of `presented`.
    * @param presented API key supplied by the caller.
    * @returns Registration name of the matching key.
-   * @throws {@link ApiKeyVerifierMissingError} When `presented` is empty.
-   * @throws {@link ApiKeyVerifierInvalidError} When `presented` matches no registered key.
+   * @throws {@link APIKeyVerifierMissingError} When `presented` is empty.
+   * @throws {@link APIKeyVerifierInvalidError} When `presented` matches no registered key.
    */
   public async verifyKey(presented: string): Promise<string> {
     if (presented === '') {
-      throw new ApiKeyVerifierMissingError('API key is missing or empty');
+      throw new APIKeyVerifierMissingError('API key is missing or empty');
     }
     // Load on every call so a rotated key is visible on the next verification.
     const entries = await this.source.load();
     const name = findApiKeyName(presented, entries);
     if (name === undefined) {
-      throw new ApiKeyVerifierInvalidError('API key does not match a registered key');
+      throw new APIKeyVerifierInvalidError('API key does not match a registered key');
     }
     return name;
   }

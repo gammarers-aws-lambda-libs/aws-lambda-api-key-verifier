@@ -18,9 +18,9 @@ Compares a presented API key with keys from Secrets Manager and returns the regi
 
 ## How it works
 
-`ApiKeyVerifier.verify` reads the configured header and calls `source.load()`. The presented key and each registered key are hashed with SHA-256, then the digests are compared with `timingSafeEqual`. The digests have equal length, so a shorter key does not make `timingSafeEqual` return early. Every registered key is compared, including keys that follow the first match, so the matching position does not change the amount of work. The name returned is the first match in registration order. When the same header name is present more than once, the first value is used.
+`APIKeyVerifier.verify` reads the configured header and calls `source.load()`. The presented key and each registered key are hashed with SHA-256, then the digests are compared with `timingSafeEqual`. The digests have equal length, so a shorter key does not make `timingSafeEqual` return early. Every registered key is compared, including keys that follow the first match, so the matching position does not change the amount of work. The name returned is the first match in registration order. When the same header name is present more than once, the first value is used.
 
-A missing or empty key throws `ApiKeyVerifierMissingError`. A key that matches nothing throws `ApiKeyVerifierInvalidError`. A secret that is not a non-empty array of named keys throws `ApiKeyVerifierSourceError`. Check a specific subclass before `ApiKeyVerifierError`. Failure messages do not include the key, its digest, or the presented value. A duplicate registration name is included.
+A missing or empty key throws `APIKeyVerifierMissingError`. A key that matches nothing throws `APIKeyVerifierInvalidError`. A secret that is not a non-empty array of named keys throws `APIKeyVerifierSourceError`. Check a specific subclass before `APIKeyVerifierError`. Failure messages do not include the key, its digest, or the presented value. A duplicate registration name is included.
 
 `SecretsManagerApiKeySource` calls the extension on every `load()`. The extension may cache the secret. This source does not. A custom `ApiKeySource` may cache.
 
@@ -46,13 +46,13 @@ pnpm add aws-lambda-api-key-verifier
 
 ## Usage
 
-Use `ApiKeyVerifier` in a Function URL Lambda. `verify` returns the registration name.
+Use `APIKeyVerifier` in a Function URL Lambda. `verify` returns the registration name.
 
 ```typescript
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
-import { ApiKeyVerifier, SecretsManagerApiKeySource } from 'aws-lambda-api-key-verifier';
+import { APIKeyVerifier, SecretsManagerApiKeySource } from 'aws-lambda-api-key-verifier';
 
-const verifier = new ApiKeyVerifier({
+const verifier = new APIKeyVerifier({
   source: new SecretsManagerApiKeySource({ secretName: 'api-keys' }),
 });
 
@@ -70,13 +70,13 @@ Map a missing or unknown key to HTTP 401. This package does not build the HTTP r
 ```typescript
 import type { APIGatewayProxyEventV2, APIGatewayProxyResultV2 } from 'aws-lambda';
 import {
-  ApiKeyVerifier,
-  ApiKeyVerifierInvalidError,
-  ApiKeyVerifierMissingError,
+  APIKeyVerifier,
+  APIKeyVerifierInvalidError,
+  APIKeyVerifierMissingError,
   SecretsManagerApiKeySource,
 } from 'aws-lambda-api-key-verifier';
 
-const verifier = new ApiKeyVerifier({
+const verifier = new APIKeyVerifier({
   source: new SecretsManagerApiKeySource({ secretName: 'api-keys' }),
 });
 
@@ -88,7 +88,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
       body: JSON.stringify({ name }),
     };
   } catch (error) {
-    if (error instanceof ApiKeyVerifierMissingError || error instanceof ApiKeyVerifierInvalidError) {
+    if (error instanceof APIKeyVerifierMissingError || error instanceof APIKeyVerifierInvalidError) {
       return { statusCode: 401, body: 'Unauthorized' };
     }
     throw error;
@@ -119,7 +119,7 @@ To rotate a key, store the new entry beside the old one. Clients can send either
 
 ## Options
 
-### ApiKeyVerifierOptions
+### APIKeyVerifierOptions
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|

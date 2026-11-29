@@ -1,59 +1,59 @@
 /**
  * Base class for errors thrown by this package.
  */
-export abstract class ApiKeyVerifierError extends Error {
-  override readonly name: string = 'ApiKeyVerifierError';
+export abstract class APIKeyVerifierError extends Error {
+  override readonly name: string = 'APIKeyVerifierError';
 
   /**
    * @param message Failure description without a key, its digest, or the presented value.
    */
   protected constructor(message: string) {
     super(message);
-    Object.setPrototypeOf(this, ApiKeyVerifierError.prototype);
+    Object.setPrototypeOf(this, APIKeyVerifierError.prototype);
   }
 }
 
 /**
  * Thrown when the presented API key is missing or empty.
  */
-export class ApiKeyVerifierMissingError extends ApiKeyVerifierError {
-  override readonly name: string = 'ApiKeyVerifierMissingError';
+export class APIKeyVerifierMissingError extends APIKeyVerifierError {
+  override readonly name: string = 'APIKeyVerifierMissingError';
 
   /**
    * @param message Failure description without a key, its digest, or the presented value.
    */
   public constructor(message: string) {
     super(message);
-    Object.setPrototypeOf(this, ApiKeyVerifierMissingError.prototype);
+    Object.setPrototypeOf(this, APIKeyVerifierMissingError.prototype);
   }
 }
 
 /**
  * Thrown when the presented API key matches no registered key.
  */
-export class ApiKeyVerifierInvalidError extends ApiKeyVerifierError {
-  override readonly name: string = 'ApiKeyVerifierInvalidError';
+export class APIKeyVerifierInvalidError extends APIKeyVerifierError {
+  override readonly name: string = 'APIKeyVerifierInvalidError';
 
   /**
    * @param message Failure description without a key, its digest, or the presented value.
    */
   public constructor(message: string) {
     super(message);
-    Object.setPrototypeOf(this, ApiKeyVerifierInvalidError.prototype);
+    Object.setPrototypeOf(this, APIKeyVerifierInvalidError.prototype);
   }
 }
 
 /**
  * Thrown when registered API keys cannot be loaded.
  */
-export class ApiKeyVerifierSourceError extends ApiKeyVerifierError {
-  override readonly name: string = 'ApiKeyVerifierSourceError';
+export class APIKeyVerifierSourceError extends APIKeyVerifierError {
+  override readonly name: string = 'APIKeyVerifierSourceError';
 
   /**
    * @param message Failure description without a key, its digest, or the presented value.
    */
   public constructor(message: string) {
     super(message);
-    Object.setPrototypeOf(this, ApiKeyVerifierSourceError.prototype);
+    Object.setPrototypeOf(this, APIKeyVerifierSourceError.prototype);
   }
 }

@@ -1,8 +1,8 @@
 import type { ApiKeyEntry } from './api-key-source';
-import { ApiKeyVerifierSourceError } from './errors';
+import { APIKeyVerifierSourceError } from './errors';
 
-const sourceError = (secretName: string, detail: string): ApiKeyVerifierSourceError =>
-  new ApiKeyVerifierSourceError(`Secret ${secretName} ${detail}`);
+const sourceError = (secretName: string, detail: string): APIKeyVerifierSourceError =>
+  new APIKeyVerifierSourceError(`Secret ${secretName} ${detail}`);
 
 const parseJson = (value: string, secretName: string): unknown => {
   try {
@@ -36,7 +36,7 @@ const readEntry = (value: unknown, secretName: string): ApiKeyEntry => {
  * @param value Secret value from the Parameters and Secrets Lambda Extension.
  * @param secretName Secret identifier included in failure messages.
  * @returns The name and key of each entry.
- * @throws {@link ApiKeyVerifierSourceError} When the value is not a non-empty array of named keys.
+ * @throws {@link APIKeyVerifierSourceError} When the value is not a non-empty array of named keys.
  */
 export const readApiKeyEntries = (value: unknown, secretName: string): readonly ApiKeyEntry[] => {
   // A string is JSON text. An array was already parsed by the extension.

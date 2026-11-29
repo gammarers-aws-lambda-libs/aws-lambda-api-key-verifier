@@ -1,6 +1,6 @@
 import * as crypto from 'crypto';
 import { secretFetcher } from 'aws-lambda-secret-fetcher';
-import { ApiKeyVerifierSourceError, SecretsManagerApiKeySource } from '../src';
+import { APIKeyVerifierSourceError, SecretsManagerApiKeySource } from '../src';
 
 const secretName = 'api-keys';
 const key = 'secret-key-value-should-stay-out';
@@ -50,12 +50,12 @@ describe('Secrets Manager API key source', () => {
     try {
       await source.load();
     } catch (error) {
-      expect(error).toBeInstanceOf(ApiKeyVerifierSourceError);
-      if (error instanceof ApiKeyVerifierSourceError) {
+      expect(error).toBeInstanceOf(APIKeyVerifierSourceError);
+      if (error instanceof APIKeyVerifierSourceError) {
         return { error, message: error.message };
       }
     }
-    throw new Error('expected ApiKeyVerifierSourceError');
+    throw new Error('expected APIKeyVerifierSourceError');
   };
 
   test.each([
@@ -124,7 +124,7 @@ describe('Secrets Manager API key source', () => {
     const error: unknown = await source.load().catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(Error);
-    expect(error).not.toBeInstanceOf(ApiKeyVerifierSourceError);
+    expect(error).not.toBeInstanceOf(APIKeyVerifierSourceError);
     if (error instanceof Error) {
       expect(error.message).toBe('extension unavailable');
     }

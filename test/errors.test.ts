@@ -1,16 +1,16 @@
 import {
   type ApiKeyEntry,
   type ApiKeySource,
-  ApiKeyVerifierError,
-  ApiKeyVerifierInvalidError,
-  ApiKeyVerifierMissingError,
-  ApiKeyVerifierSourceError,
+  APIKeyVerifierError,
+  APIKeyVerifierInvalidError,
+  APIKeyVerifierMissingError,
+  APIKeyVerifierSourceError,
 } from '../src';
 
 const errors = [
-  { ctor: ApiKeyVerifierInvalidError, name: 'ApiKeyVerifierInvalidError' },
-  { ctor: ApiKeyVerifierMissingError, name: 'ApiKeyVerifierMissingError' },
-  { ctor: ApiKeyVerifierSourceError, name: 'ApiKeyVerifierSourceError' },
+  { ctor: APIKeyVerifierInvalidError, name: 'APIKeyVerifierInvalidError' },
+  { ctor: APIKeyVerifierMissingError, name: 'APIKeyVerifierMissingError' },
+  { ctor: APIKeyVerifierSourceError, name: 'APIKeyVerifierSourceError' },
 ] as const;
 
 describe('API key verifier errors', () => {
@@ -20,9 +20,9 @@ describe('API key verifier errors', () => {
     expect(error.message).toBe('rejected');
     expect(error.name).toBe(name);
     expect(Object.getPrototypeOf(error)).toBe(ctor.prototype);
-    expect(Object.getPrototypeOf(ctor.prototype)).toBe(ApiKeyVerifierError.prototype);
+    expect(Object.getPrototypeOf(ctor.prototype)).toBe(APIKeyVerifierError.prototype);
     expect(error).toBeInstanceOf(ctor);
-    expect(error).toBeInstanceOf(ApiKeyVerifierError);
+    expect(error).toBeInstanceOf(APIKeyVerifierError);
     expect(error).toBeInstanceOf(Error);
   });
 });

@@ -30,7 +30,7 @@ export class SecretsManagerApiKeySource implements ApiKeySource {
   /**
    * Fetches and validates the registered API keys.
    * @returns Registered API keys.
-   * @throws {@link ApiKeyVerifierSourceError} When the secret is not a non-empty array of named keys.
+   * @throws {@link APIKeyVerifierSourceError} When the secret is not a non-empty array of named keys.
    */
   public async load(): Promise<readonly ApiKeyEntry[]> {
     // Fetch on every load. The extension caches; this source must not hide a rotated key.

@@ -2,9 +2,9 @@ import * as crypto from 'crypto';
 import {
   type ApiKeyEntry,
   type ApiKeySource,
-  ApiKeyVerifier,
-  ApiKeyVerifierInvalidError,
-  ApiKeyVerifierMissingError,
+  APIKeyVerifier,
+  APIKeyVerifierInvalidError,
+  APIKeyVerifierMissingError,
 } from '../src';
 
 const registeredKey = 'registered-key-value-abc';
@@ -51,19 +51,19 @@ const missingHeaders: ReadonlyArray<{ title: string; headers: Record<string, str
 
 describe('API key verifier', () => {
   test.each(missingHeaders)('rejects $title', async ({ headers }) => {
-    const verifier = new ApiKeyVerifier({ source: sourceOf([primary]) });
+    const verifier = new APIKeyVerifier({ source: sourceOf([primary]) });
     const { error, message } = await rejectedMessage(verifier.verify(headers));
 
-    expect(error).toBeInstanceOf(ApiKeyVerifierMissingError);
+    expect(error).toBeInstanceOf(APIKeyVerifierMissingError);
     expect(message).toBe('API key header x-api-key is missing or empty');
     expectNoKeyMaterial(message, [registeredKey]);
   });
 
   test('rejects an empty key without a header', async () => {
-    const verifier = new ApiKeyVerifier({ source: sourceOf([primary]) });
+    const verifier = new APIKeyVerifier({ source: sourceOf([primary]) });
     const { error, message } = await rejectedMessage(verifier.verifyKey(''));
 
-    expect(error).toBeInstanceOf(ApiKeyVerifierMissingError);
+    expect(error).toBeInstanceOf(APIKeyVerifierMissingError);
     expect(message).toBe('API key is missing or empty');
     expectNoKeyMaterial(message, [registeredKey]);
   });
@@ -72,18 +72,18 @@ describe('API key verifier', () => {
     { title: 'a different length', presented: 'short' },
     { title: 'a different value', presented: presentedKey },
   ])('rejects $title', async ({ presented }) => {
-    const verifier = new ApiKeyVerifier({
+    const verifier = new APIKeyVerifier({
       source: sourceOf([primary, { name: 'secondary', key: otherKey }]),
     });
     const { error, message } = await rejectedMessage(verifier.verify({ 'x-api-key': presented }));
 
-    expect(error).toBeInstanceOf(ApiKeyVerifierInvalidError);
+    expect(error).toBeInstanceOf(APIKeyVerifierInvalidError);
     expect(message).toBe('API key does not match a registered key');
     expectNoKeyMaterial(message, [presented, registeredKey, otherKey]);
   });
 
   test.each(['x-api-key', 'X-API-KEY', 'X-Api-Key'])('accepts header %s', async (header) => {
-    const verifier = new ApiKeyVerifier({ source: sourceOf([primary]) });
+    const verifier = new APIKeyVerifier({ source: sourceOf([primary]) });
 
     await expect(verifier.verify({
       authorization: 'AWS4-HMAC-SHA256',
@@ -92,31 +92,31 @@ describe('API key verifier', () => {
   });
 
   test('reads the configured header name without case sensitivity', async () => {
-    const verifier = new ApiKeyVerifier({
+    const verifier = new APIKeyVerifier({
       headerName: 'X-Custom-Key',
       source: sourceOf([primary]),
     });
     const { error, message } = await rejectedMessage(verifier.verify({ 'x-api-key': registeredKey }));
 
-    expect(error).toBeInstanceOf(ApiKeyVerifierMissingError);
+    expect(error).toBeInstanceOf(APIKeyVerifierMissingError);
     expect(message).toBe('API key header X-Custom-Key is missing or empty');
     expectNoKeyMaterial(message, [registeredKey]);
     await expect(verifier.verify({ 'x-custom-key': registeredKey })).resolves.toBe('primary');
   });
 
   test('uses the first header when the name is repeated with different case', async () => {
-    const verifier = new ApiKeyVerifier({ source: sourceOf([primary]) });
+    const verifier = new APIKeyVerifier({ source: sourceOf([primary]) });
     const { error, message } = await rejectedMessage(verifier.verify({
       'X-API-KEY': presentedKey,
       'x-api-key': registeredKey,
     }));
 
-    expect(error).toBeInstanceOf(ApiKeyVerifierInvalidError);
+    expect(error).toBeInstanceOf(APIKeyVerifierInvalidError);
     expectNoKeyMaterial(message, [presentedKey, registeredKey]);
   });
 
   test('returns a later registration name when an earlier key differs', async () => {
-    const verifier = new ApiKeyVerifier({
+    const verifier = new APIKeyVerifier({
       source: sourceOf([
         { name: 'secondary', key: otherKey },
         primary,
@@ -135,7 +135,7 @@ describe('API key verifier', () => {
         return key;
       },
     });
-    const verifier = new ApiKeyVerifier({
+    const verifier = new APIKeyVerifier({
       source: sourceOf([
         counted('first', 'same-secret'),
         counted('second', 'same-secret'),
@@ -148,10 +148,10 @@ describe('API key verifier', () => {
   });
 
   test('rejects when the source returns no keys', async () => {
-    const verifier = new ApiKeyVerifier({ source: sourceOf([]) });
+    const verifier = new APIKeyVerifier({ source: sourceOf([]) });
     const { error, message } = await rejectedMessage(verifier.verifyKey(presentedKey));
 
-    expect(error).toBeInstanceOf(ApiKeyVerifierInvalidError);
+    expect(error).toBeInstanceOf(APIKeyVerifierInvalidError);
     expectNoKeyMaterial(message, [presentedKey]);
   });
 
@@ -163,7 +163,7 @@ describe('API key verifier', () => {
         return [primary];
       },
     };
-    const verifier = new ApiKeyVerifier({ source });
+    const verifier = new APIKeyVerifier({ source });
 
     await expect(verifier.verifyKey(registeredKey)).resolves.toBe('primary');
     await expect(verifier.verify({ 'x-api-key': registeredKey })).resolves.toBe('primary');
