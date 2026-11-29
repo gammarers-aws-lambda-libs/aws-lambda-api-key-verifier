@@ -1,5 +1,6 @@
 {
   "name": "aws-lambda-api-key-verifier",
+  "description": "Compares a presented API key with keys from Secrets Manager and returns the registration name.",
   "repository": {
     "type": "git",
     "url": "https://github.com/gammarers-aws-lambda-libs/aws-lambda-api-key-verifier.git"
@@ -48,6 +49,9 @@
     "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
     "typescript": "6.0.x"
+  },
+  "dependencies": {
+    "aws-lambda-secret-fetcher": "^0.10.2"
   },
   "engines": {
     "node": ">= 20.0.0"
