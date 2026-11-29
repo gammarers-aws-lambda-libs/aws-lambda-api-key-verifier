@@ -4,6 +4,7 @@ const project = new ProjenTypeScriptProject({
   description: 'Compares a presented API key with keys from Secrets Manager and returns the registration name.',
   repositoryUrl: 'https://github.com/gammarers-aws-lambda-libs/aws-lambda-api-key-verifier.git',
   releaseToNpm: true,
+  npmTrustedPublishing: true,
   deps: [
     'aws-lambda-secret-fetcher@^0.10.2',
   ],
