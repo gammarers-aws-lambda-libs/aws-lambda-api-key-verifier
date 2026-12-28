@@ -43,8 +43,9 @@ const rejectedMessage = async (promise: Promise<string>): Promise<{ error: unkno
   throw new Error('expected a rejection');
 };
 
-const missingHeaders: ReadonlyArray<{ title: string; headers: Record<string, string | undefined> | undefined }> = [
+const missingHeaders: ReadonlyArray<{ title: string; headers: Record<string, string | undefined> | null | undefined }> = [
   { title: 'omitted headers', headers: undefined },
+  { title: 'null headers', headers: null },
   { title: 'no API key header', headers: { authorization: 'AWS4-HMAC-SHA256' } },
   { title: 'an undefined header value', headers: { 'x-api-key': undefined } },
   { title: 'an empty header value', headers: { 'x-api-key': '' } },
