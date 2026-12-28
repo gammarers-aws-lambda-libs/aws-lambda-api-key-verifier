@@ -1,4 +1,5 @@
 import type { APIKeyEntry } from './api-key-source';
+import { ensureUniqueAPIKeys } from './ensure-unique-api-keys';
 import { APIKeyVerifierSourceError } from './errors';
 
 const sourceError = (secretName: string, detail: string): APIKeyVerifierSourceError =>
@@ -36,7 +37,7 @@ const readEntry = (value: unknown, secretName: string): APIKeyEntry => {
  * @param value Secret value from the Parameters and Secrets Lambda Extension.
  * @param secretName Secret identifier included in failure messages.
  * @returns The name and key of each entry.
- * @throws {@link APIKeyVerifierSourceError} When the value is not a non-empty array of named keys.
+ * @throws {@link APIKeyVerifierSourceError} When the value is not a non-empty array of named keys, or a name or key is duplicated.
  */
 export const readAPIKeyEntries = (value: unknown, secretName: string): readonly APIKeyEntry[] => {
   // A string is JSON text. An array was already parsed by the extension.
@@ -55,5 +56,7 @@ export const readAPIKeyEntries = (value: unknown, secretName: string): readonly 
     seen.add(entry.name);
     entries.push(entry);
   }
+  // Names are unique above. A shared key would make the first registration name win.
+  ensureUniqueAPIKeys(entries, `Secret ${secretName}`);
   return entries;
 };

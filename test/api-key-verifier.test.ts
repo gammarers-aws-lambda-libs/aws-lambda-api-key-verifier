@@ -5,6 +5,7 @@ import {
   APIKeyVerifier,
   APIKeyVerifierInvalidError,
   APIKeyVerifierMissingError,
+  APIKeyVerifierSourceError,
 } from '../src';
 
 const registeredKey = 'registered-key-value-abc';
@@ -42,8 +43,9 @@ const rejectedMessage = async (promise: Promise<string>): Promise<{ error: unkno
   throw new Error('expected a rejection');
 };
 
-const missingHeaders: ReadonlyArray<{ title: string; headers: Record<string, string | undefined> | undefined }> = [
+const missingHeaders: ReadonlyArray<{ title: string; headers: Record<string, string | undefined> | null | undefined }> = [
   { title: 'omitted headers', headers: undefined },
+  { title: 'null headers', headers: null },
   { title: 'no API key header', headers: { authorization: 'AWS4-HMAC-SHA256' } },
   { title: 'an undefined header value', headers: { 'x-api-key': undefined } },
   { title: 'an empty header value', headers: { 'x-api-key': '' } },
@@ -104,6 +106,27 @@ describe('API key verifier', () => {
     await expect(verifier.verify({ 'x-custom-key': registeredKey })).resolves.toBe('primary');
   });
 
+  test('compares a comma-joined header value as one key', async () => {
+    const joined = `${registeredKey},${otherKey}`;
+    const verifier = new APIKeyVerifier({
+      source: sourceOf([primary, { name: 'secondary', key: otherKey }]),
+    });
+    const { error, message } = await rejectedMessage(verifier.verify({ 'x-api-key': joined }));
+
+    expect(error).toBeInstanceOf(APIKeyVerifierInvalidError);
+    expect(message).toBe('API key does not match a registered key');
+    expectNoKeyMaterial(message, [joined, registeredKey, otherKey]);
+  });
+
+  test('matches a registered key that equals the comma-joined header value', async () => {
+    const joined = `${registeredKey},${otherKey}`;
+    const verifier = new APIKeyVerifier({
+      source: sourceOf([{ name: 'joined', key: joined }]),
+    });
+
+    await expect(verifier.verify({ 'x-api-key': joined })).resolves.toBe('joined');
+  });
+
   test('uses the first header when the name is repeated with different case', async () => {
     const verifier = new APIKeyVerifier({ source: sourceOf([primary]) });
     const { error, message } = await rejectedMessage(verifier.verify({
@@ -137,14 +160,43 @@ describe('API key verifier', () => {
     });
     const verifier = new APIKeyVerifier({
       source: sourceOf([
-        counted('first', 'same-secret'),
-        counted('second', 'same-secret'),
+        counted('first', registeredKey),
+        counted('second', otherKey),
         counted('third', 'another-secret'),
       ]),
     });
 
-    await expect(verifier.verifyKey('same-secret')).resolves.toBe('first');
-    expect(reads).toBe(3);
+    await expect(verifier.verifyKey(registeredKey)).resolves.toBe('first');
+    // Unique-key check reads every key, then comparison reads every key again.
+    expect(reads).toBe(6);
+  });
+
+  test('rejects duplicate keys from a custom source', async () => {
+    const verifier = new APIKeyVerifier({
+      source: sourceOf([
+        { name: 'admin', key: registeredKey },
+        { name: 'readonly', key: registeredKey },
+      ]),
+    });
+    const { error, message } = await rejectedMessage(verifier.verifyKey(registeredKey));
+
+    expect(error).toBeInstanceOf(APIKeyVerifierSourceError);
+    expect(message).toBe('API key source has a duplicate API key for names admin and readonly');
+    expectNoKeyMaterial(message, [registeredKey]);
+  });
+
+  test('rejects duplicate keys from a custom source on verify', async () => {
+    const verifier = new APIKeyVerifier({
+      source: sourceOf([
+        { name: 'admin', key: registeredKey },
+        { name: 'readonly', key: registeredKey },
+      ]),
+    });
+    const { error, message } = await rejectedMessage(verifier.verify({ 'x-api-key': registeredKey }));
+
+    expect(error).toBeInstanceOf(APIKeyVerifierSourceError);
+    expect(message).toBe('API key source has a duplicate API key for names admin and readonly');
+    expectNoKeyMaterial(message, [registeredKey]);
   });
 
   test('rejects when the source returns no keys', async () => {
