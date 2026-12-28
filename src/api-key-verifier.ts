@@ -61,7 +61,9 @@ export class APIKeyVerifier {
 
   /**
    * Returns the registration name of the key carried in `headers`.
-   * @param headers Request headers. Names are matched without case sensitivity. `null` and `undefined` mean the header is missing.
+   * @param headers Request headers. Names are matched without case sensitivity.
+   * `null` and `undefined` mean the header is missing.
+   * Pass the string `headers` map. This method does not read `multiValueHeaders` and does not split a comma-joined value.
    * @returns Registration name of the matching key.
    * @throws {@link APIKeyVerifierMissingError} When headers are missing or null, or the header is missing or empty.
    * @throws {@link APIKeyVerifierInvalidError} When the header value matches no registered key.

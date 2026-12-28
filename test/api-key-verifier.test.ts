@@ -106,6 +106,27 @@ describe('API key verifier', () => {
     await expect(verifier.verify({ 'x-custom-key': registeredKey })).resolves.toBe('primary');
   });
 
+  test('compares a comma-joined header value as one key', async () => {
+    const joined = `${registeredKey},${otherKey}`;
+    const verifier = new APIKeyVerifier({
+      source: sourceOf([primary, { name: 'secondary', key: otherKey }]),
+    });
+    const { error, message } = await rejectedMessage(verifier.verify({ 'x-api-key': joined }));
+
+    expect(error).toBeInstanceOf(APIKeyVerifierInvalidError);
+    expect(message).toBe('API key does not match a registered key');
+    expectNoKeyMaterial(message, [joined, registeredKey, otherKey]);
+  });
+
+  test('matches a registered key that equals the comma-joined header value', async () => {
+    const joined = `${registeredKey},${otherKey}`;
+    const verifier = new APIKeyVerifier({
+      source: sourceOf([{ name: 'joined', key: joined }]),
+    });
+
+    await expect(verifier.verify({ 'x-api-key': joined })).resolves.toBe('joined');
+  });
+
   test('uses the first header when the name is repeated with different case', async () => {
     const verifier = new APIKeyVerifier({ source: sourceOf([primary]) });
     const { error, message } = await rejectedMessage(verifier.verify({
