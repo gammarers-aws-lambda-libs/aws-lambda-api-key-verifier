@@ -67,7 +67,7 @@ export class APIKeyVerifier {
    * @returns Registration name of the matching key.
    * @throws {@link APIKeyVerifierMissingError} When headers are missing or null, or the header is missing or empty.
    * @throws {@link APIKeyVerifierInvalidError} When the header value matches no registered key.
-   * @throws {@link APIKeyVerifierSourceError} When loaded entries share the same key.
+   * @throws {@link ./core/errors.APIKeyVerifierSourceError} When `source.load()` fails, or loaded entries share the same key.
    */
   public async verify(headers: Record<string, string | undefined> | null | undefined): Promise<string> {
     const presented = headerValue(headers, this.headerName);
@@ -83,7 +83,7 @@ export class APIKeyVerifier {
    * @returns Registration name of the matching key.
    * @throws {@link APIKeyVerifierMissingError} When `presented` is empty.
    * @throws {@link APIKeyVerifierInvalidError} When `presented` matches no registered key.
-   * @throws {@link APIKeyVerifierSourceError} When loaded entries share the same key.
+   * @throws {@link ./core/errors.APIKeyVerifierSourceError} When `source.load()` fails, or loaded entries share the same key.
    */
   public async verifyKey(presented: string): Promise<string> {
     if (presented === '') {
