@@ -111,6 +111,12 @@ describe('Secrets Manager API key source', () => {
       message: `Secret ${secretName} has a duplicate API key entry name primary`,
       secrets: [key, otherKey],
     },
+    {
+      title: 'a duplicate key',
+      value: [{ name: 'primary', key }, { name: 'secondary', key }],
+      message: `Secret ${secretName} has a duplicate API key for names primary and secondary`,
+      secrets: [key],
+    },
   ])('rejects $title', async ({ value, message, secrets }) => {
     const rejected = await rejectionOf(value);
 

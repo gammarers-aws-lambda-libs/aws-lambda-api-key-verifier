@@ -1,5 +1,6 @@
 import type { APIKeySource } from './core/api-key-source';
 import { findAPIKeyName } from './core/compare-api-key';
+import { ensureUniqueAPIKeys } from './core/ensure-unique-api-keys';
 import { APIKeyVerifierInvalidError, APIKeyVerifierMissingError } from './core/errors';
 
 // Default request header. Matching ignores case.
@@ -60,6 +61,7 @@ export class APIKeyVerifier {
    * @returns Registration name of the matching key.
    * @throws {@link APIKeyVerifierMissingError} When the header is missing or empty.
    * @throws {@link APIKeyVerifierInvalidError} When the header value matches no registered key.
+   * @throws {@link APIKeyVerifierSourceError} When loaded entries share the same key.
    */
   public async verify(headers: Record<string, string | undefined> | undefined): Promise<string> {
     const presented = headerValue(headers, this.headerName);
@@ -75,6 +77,7 @@ export class APIKeyVerifier {
    * @returns Registration name of the matching key.
    * @throws {@link APIKeyVerifierMissingError} When `presented` is empty.
    * @throws {@link APIKeyVerifierInvalidError} When `presented` matches no registered key.
+   * @throws {@link APIKeyVerifierSourceError} When loaded entries share the same key.
    */
   public async verifyKey(presented: string): Promise<string> {
     if (presented === '') {
@@ -82,6 +85,8 @@ export class APIKeyVerifier {
     }
     // Load on every call so a rotated key is visible on the next verification.
     const entries = await this.source.load();
+    // A custom source can return the same key under two names. The first name would otherwise win.
+    ensureUniqueAPIKeys(entries, 'API key source');
     const name = findAPIKeyName(presented, entries);
     if (name === undefined) {
       throw new APIKeyVerifierInvalidError('API key does not match a registered key');

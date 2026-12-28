@@ -20,7 +20,7 @@ Compares a presented API key with keys from Secrets Manager and returns the regi
 
 `APIKeyVerifier.verify` reads the configured header and calls `source.load()`. The presented key and each registered key are hashed with SHA-256, then the digests are compared with `timingSafeEqual`. The digests have equal length, so a shorter key does not make `timingSafeEqual` return early. Every registered key is compared, including keys that follow the first match, so the matching position does not change the amount of work. The name returned is the first match in registration order. When the same header name is present more than once, the first value is used.
 
-A missing or empty key throws `APIKeyVerifierMissingError`. A key that matches nothing throws `APIKeyVerifierInvalidError`. A secret that is not a non-empty array of named keys throws `APIKeyVerifierSourceError`. Check a specific subclass before `APIKeyVerifierError`. Failure messages do not include the key, its digest, or the presented value. A duplicate registration name is included.
+A missing or empty key throws `APIKeyVerifierMissingError`. A key that matches nothing throws `APIKeyVerifierInvalidError`. A secret that is not a non-empty array of named keys throws `APIKeyVerifierSourceError`. A duplicate key throws `APIKeyVerifierSourceError` for Secrets Manager and for a custom `APIKeySource`. Check a specific subclass before `APIKeyVerifierError`. Failure messages do not include the key, its digest, or the presented value. A duplicate registration name is included. A duplicate key message includes the two registration names.
 
 `SecretsManagerAPIKeySource` calls the extension on every `load()`. The extension may cache the secret. This source does not. A custom `APIKeySource` may cache.
 
@@ -100,7 +100,7 @@ export const handler = async (event: APIGatewayProxyEventV2): Promise<APIGateway
 
 Create the Secrets Manager secret before the function runs. Attach the Parameters and Secrets Lambda Extension layer, and allow the function role `secretsmanager:GetSecretValue` on that secret. This package does not attach the layer or add that permission.
 
-The secret is a JSON array. `name` is the registration name returned after a match. `key` is the secret value. Each `name` is unique, and neither field is empty. The extension may return the JSON as text or as an array. `SecretsManagerAPIKeySource` accepts both.
+The secret is a JSON array. `name` is the registration name returned after a match. `key` is the secret value. Each `name` is unique, each `key` is unique, and neither field is empty. The extension may return the JSON as text or as an array. `SecretsManagerAPIKeySource` accepts both.
 
 To rotate a key, store the new entry beside the old one. Clients can send either key. After clients send only the new key, remove the old entry.
 

@@ -5,6 +5,7 @@ import {
   APIKeyVerifier,
   APIKeyVerifierInvalidError,
   APIKeyVerifierMissingError,
+  APIKeyVerifierSourceError,
 } from '../src';
 
 const registeredKey = 'registered-key-value-abc';
@@ -137,14 +138,43 @@ describe('API key verifier', () => {
     });
     const verifier = new APIKeyVerifier({
       source: sourceOf([
-        counted('first', 'same-secret'),
-        counted('second', 'same-secret'),
+        counted('first', registeredKey),
+        counted('second', otherKey),
         counted('third', 'another-secret'),
       ]),
     });
 
-    await expect(verifier.verifyKey('same-secret')).resolves.toBe('first');
-    expect(reads).toBe(3);
+    await expect(verifier.verifyKey(registeredKey)).resolves.toBe('first');
+    // Unique-key check reads every key, then comparison reads every key again.
+    expect(reads).toBe(6);
+  });
+
+  test('rejects duplicate keys from a custom source', async () => {
+    const verifier = new APIKeyVerifier({
+      source: sourceOf([
+        { name: 'admin', key: registeredKey },
+        { name: 'readonly', key: registeredKey },
+      ]),
+    });
+    const { error, message } = await rejectedMessage(verifier.verifyKey(registeredKey));
+
+    expect(error).toBeInstanceOf(APIKeyVerifierSourceError);
+    expect(message).toBe('API key source has a duplicate API key for names admin and readonly');
+    expectNoKeyMaterial(message, [registeredKey]);
+  });
+
+  test('rejects duplicate keys from a custom source on verify', async () => {
+    const verifier = new APIKeyVerifier({
+      source: sourceOf([
+        { name: 'admin', key: registeredKey },
+        { name: 'readonly', key: registeredKey },
+      ]),
+    });
+    const { error, message } = await rejectedMessage(verifier.verify({ 'x-api-key': registeredKey }));
+
+    expect(error).toBeInstanceOf(APIKeyVerifierSourceError);
+    expect(message).toBe('API key source has a duplicate API key for names admin and readonly');
+    expectNoKeyMaterial(message, [registeredKey]);
   });
 
   test('rejects when the source returns no keys', async () => {
