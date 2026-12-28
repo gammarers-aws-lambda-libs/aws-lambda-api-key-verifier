@@ -39,7 +39,7 @@ describe('Secrets Manager API key source', () => {
     getSecretValue.mockRestore();
   });
 
-  // getSecretValue is declared as string | Uint8Array. A JSON secret can already be an array or object.
+  // format json is declared as T. A JSON secret can already be an array or object.
   const resolveSecret = (value: unknown): void => {
     getSecretValue.mockResolvedValue(value as string);
   };
@@ -67,8 +67,8 @@ describe('Secrets Manager API key source', () => {
 
     await expect(source.load()).resolves.toEqual(entries);
     await expect(source.load()).resolves.toEqual(entries);
-    expect(getSecretValue).toHaveBeenNthCalledWith(1, secretName);
-    expect(getSecretValue).toHaveBeenNthCalledWith(2, secretName);
+    expect(getSecretValue).toHaveBeenNthCalledWith(1, secretName, { format: 'json' });
+    expect(getSecretValue).toHaveBeenNthCalledWith(2, secretName, { format: 'json' });
   });
 
   test.each([

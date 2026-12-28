@@ -6,7 +6,7 @@ const project = new ProjenTypeScriptProject({
   releaseToNpm: true,
   npmTrustedPublishing: true,
   deps: [
-    'aws-lambda-secret-fetcher@^0.10.2',
+    'aws-lambda-secret-fetcher@^0.11.4',
   ],
   devDeps: [
     '@gammarers/projen-projects@^0.8.2',
